@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GoCapturit — Sign in</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { background: var(--gc-gray-50); min-height: 100vh; display: flex; flex-direction: column; }
+.auth-wrap { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 64px); }
+@media(max-width:720px) { .auth-wrap { grid-template-columns: 1fr; } .auth-visual { display: none; } }
+
+/* LEFT: FORM */
+.auth-form-side { display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.auth-form-inner { width: 100%; max-width: 420px; }
+.auth-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; margin-bottom: 2.5rem; }
+.auth-brand span { color: var(--gc-green); }
+.auth-tabs { display: flex; background: var(--gc-gray-100); border-radius: var(--radius-md); padding: 4px; margin-bottom: 2rem; }
+.auth-tab { flex: 1; text-align: center; padding: .5rem; border-radius: 10px; font-size: .875rem; font-weight: 500; cursor: pointer; transition: all .2s; color: var(--gc-gray-600); border: none; background: transparent; }
+.auth-tab.active { background: white; color: var(--gc-black); box-shadow: var(--shadow-sm); }
+.auth-heading { font-family: 'Syne', sans-serif; font-size: 1.75rem; font-weight: 800; margin-bottom: .5rem; }
+.auth-sub { color: var(--gc-gray-600); font-size: .9rem; margin-bottom: 2rem; }
+
+/* ROLE PICKER */
+.role-picker { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.role-card { border: 1.5px solid var(--gc-gray-200); border-radius: var(--radius-md); padding: 1rem .75rem; text-align: center; cursor: pointer; transition: all .2s; background: white; }
+.role-card:hover { border-color: var(--gc-green); }
+.role-card.selected { border-color: var(--gc-green); background: var(--gc-green-light); }
+.role-card.selected-school { border-color: var(--gc-school-primary); background: var(--gc-school-light); }
+.role-card .role-icon { font-size: 1.75rem; margin-bottom: .4rem; }
+.role-card .role-label { font-size: .78rem; font-weight: 600; color: var(--gc-gray-600); }
+.role-card.selected .role-label { color: var(--gc-green-dark); }
+.role-card.selected-school .role-label { color: var(--gc-school-dark); }
+
+.divider-text { text-align: center; position: relative; margin: 1.25rem 0; }
+.divider-text::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--gc-gray-200); }
+.divider-text span { background: white; padding: 0 .75rem; font-size: .8rem; color: var(--gc-gray-400); position: relative; }
+
+.oauth-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: .6rem; border: 1.5px solid var(--gc-gray-200); border-radius: var(--radius-sm); background: white; font-size: .875rem; font-weight: 500; cursor: pointer; transition: border .2s; margin-bottom: .625rem; }
+.oauth-btn:hover { border-color: var(--gc-gray-400); }
+
+/* RIGHT: VISUAL */
+.auth-visual { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem; position: relative; overflow: hidden; }
+.visual-glow { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(34,197,94,.15) 0%, transparent 70%); border-radius: 50%; }
+.visual-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-xl); padding: 2rem; width: 100%; max-width: 340px; position: relative; z-index: 1; }
+.visual-card h3 { font-family: 'Syne', sans-serif; font-weight: 800; color: white; font-size: 1.25rem; margin-bottom: .5rem; }
+.visual-card p { color: rgba(255,255,255,.6); font-size: .875rem; line-height: 1.65; margin-bottom: 1.5rem; }
+.visual-feature { display: flex; gap: 10px; align-items: center; margin-bottom: .875rem; }
+.visual-feature .check { width: 22px; height: 22px; background: var(--gc-green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: .75rem; flex-shrink: 0; }
+.visual-feature span { color: rgba(255,255,255,.8); font-size: .875rem; }
+.visual-testimonial { margin-top: 1.5rem; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius-md); padding: 1rem; }
+.visual-testimonial p { color: rgba(255,255,255,.7); font-size: .8rem; line-height: 1.6; font-style: italic; }
+.visual-testimonial .att { color: var(--gc-green); font-size: .75rem; font-weight: 500; margin-top: .5rem; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo"><div class="logo-box">◎</div>Go<span style="color:var(--gc-green)">Capturit</span></a>
+  <div></div>
+  <div class="nav-actions">
+    <a href="index.html" class="btn btn-ghost btn-sm">← Back to home</a>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <!-- FORM SIDE -->
+  <div class="auth-form-side">
+    <div class="auth-form-inner">
+      <div class="auth-brand">Go<span>Capturit</span></div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log in</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <h2 class="auth-heading">Welcome back</h2>
+        <p class="auth-sub">Sign in to your GoCapturit account.</p>
+        <div id="login-alert"></div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input type="email" class="form-control" id="login-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="login-password" placeholder="••••••••" />
+          <div class="form-hint"><a href="#" style="color:var(--gc-green)">Forgot password?</a></div>
+        </div>
+        <button class="btn btn-dark btn-lg btn-block" onclick="doLogin()">
+          <span id="login-btn-text">Sign in</span>
+        </button>
+        <div class="divider-text"><span>or continue with</span></div>
+        <button class="oauth-btn">🔵 Continue with Google</button>
+        <button class="oauth-btn">🔷 Continue with Microsoft</button>
+        <p style="font-size:.8rem;color:var(--gc-gray-600);text-align:center;margin-top:1.25rem;">
+          No account? <a href="#" onclick="switchTab('signup')" style="color:var(--gc-green)">Sign up free</a>
+        </p>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="form-signup" style="display:none;">
+        <h2 class="auth-heading">Create account</h2>
+        <p class="auth-sub">Choose how you'll use GoCapturit.</p>
+        <div id="signup-alert"></div>
+
+        <label class="form-label">I am a…</label>
+        <div class="role-picker" id="role-picker">
+          <div class="role-card selected" onclick="selectRole(this,'business')">
+            <div class="role-icon">🏢</div>
+            <div class="role-label">Business</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'photographer')">
+            <div class="role-icon">📸</div>
+            <div class="role-label">Photographer</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'school')">
+            <div class="role-icon">🎓</div>
+            <div class="role-label">School</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full name</label>
+          <input type="text" class="form-control" id="signup-name" placeholder="Sophie Martin" />
+        </div>
+        <div class="form-group" id="org-group">
+          <label class="form-label" id="org-label">Company / Organisation</label>
+          <input type="text" class="form-control" id="signup-org" placeholder="Maison Lumière" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input type="email" class="form-control" id="signup-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="signup-password" placeholder="Min. 8 characters" />
+        </div>
+        <button class="btn btn-dark btn-lg btn-block" id="signup-btn" onclick="doSignup()">
+          Create account
+        </button>
+        <p style="font-size:.78rem;color:var(--gc-gray-400);text-align:center;margin-top:1rem;line-height:1.5;">By signing up, you agree to our <a href="#" style="color:var(--gc-green)">Terms</a> and <a href="#" style="color:var(--gc-green)">Privacy Policy</a>.</p>
+        <p style="font-size:.8rem;color:var(--gc-gray-600);text-align:center;margin-top:.75rem;">
+          Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--gc-green)">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL SIDE -->
+  <div class="auth-visual">
+    <div class="visual-glow"></div>
+    <div class="visual-card">
+      <h3>Find your perfect creative match</h3>
+      <p>GoCapturit uses AI to analyse your brand and instantly surface the right photographer — with written rationale.</p>
+      <div class="visual-feature"><div class="check">✓</div><span>AI brand analysis from your URL</span></div>
+      <div class="visual-feature"><div class="check">✓</div><span>Ranked match scores with rationale</span></div>
+      <div class="visual-feature"><div class="check">✓</div><span>Integrated booking & payments</span></div>
+      <div class="visual-feature"><div class="check">✓</div><span>School Edition for university clubs</span></div>
+      <div class="visual-testimonial">
+        <p>"GoCapturit matched us with Sophie in under 2 minutes. The AI's brand analysis was spot on — she captured our aesthetic perfectly."</p>
+        <div class="att">— Léa Moreau, Brand Manager</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let selectedRole = 'business';
+
+const params = new URLSearchParams(window.location.search);
+if (params.get('mode') === 'signup') switchTab('signup');
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+}
+
+function selectRole(el, role) {
+  selectedRole = role;
+  document.querySelectorAll('.role-card').forEach(c => { c.classList.remove('selected','selected-school'); });
+  el.classList.add(role === 'school' ? 'selected-school' : 'selected');
+  const orgLabel = document.getElementById('org-label');
+  const signupBtn = document.getElementById('signup-btn');
+  if (role === 'school') {
+    orgLabel.textContent = 'University & Club name';
+    document.getElementById('signup-org').placeholder = 'McGill University — PPU';
+    signupBtn.className = 'btn btn-school btn-lg btn-block';
+  } else if (role === 'photographer') {
+    orgLabel.textContent = 'Portfolio / website URL (optional)';
+    document.getElementById('signup-org').placeholder = 'https://sophiemartin.photo';
+    signupBtn.className = 'btn btn-dark btn-lg btn-block';
+  } else {
+    orgLabel.textContent = 'Company / Organisation';
+    document.getElementById('signup-org').placeholder = 'Maison Lumière';
+    signupBtn.className = 'btn btn-dark btn-lg btn-block';
+  }
+}
+
+function showAlert(id, msg, type='error') {
+  document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-password').value;
+  if (!email) return showAlert('login-alert', 'Please enter your email.');
+  document.getElementById('login-btn-text').textContent = 'Signing in…';
+  const { ok, user } = await GC.auth.login(email, pw);
+  if (ok) {
+    const dest = user.role === 'school' ? 'school-dashboard.html' : 'dashboard.html';
+    window.location.href = dest;
+  }
+}
+
+async function doSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pw = document.getElementById('signup-password').value;
+  const org = document.getElementById('signup-org').value.trim();
+  if (!name || !email || !pw) return showAlert('signup-alert', 'Please fill in all required fields.');
+  if (pw.length < 6) return showAlert('signup-alert', 'Password must be at least 6 characters.');
+  document.getElementById('signup-btn').textContent = 'Creating account…';
+  const { ok, user } = await GC.auth.signUp(email, pw, selectedRole, name, org);
+  if (ok) {
+    const dest = selectedRole === 'school' ? 'school-dashboard.html' : 'dashboard.html';
+    window.location.href = dest;
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('form-login').style.display !== 'none') doLogin();
+    else doSignup();
+  }
+});
+</script>
+</body>
+</html>

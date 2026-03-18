@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GoCapturit — Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+body { background: var(--gc-gray-50); }
+.dash-layout { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+@media(max-width:900px) { .dash-layout { grid-template-columns: 1fr; } }
+
+.welcome-banner { background: linear-gradient(135deg, #0a0a0a 0%, #1c1c1c 100%); border-radius: var(--radius-xl); padding: 2rem 2.5rem; color: white; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.welcome-banner h2 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; }
+.welcome-banner p { color: rgba(255,255,255,.65); font-size:.9rem; margin-top:.25rem; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2rem; }
+@media(max-width:700px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+.stat-card { background: white; border: 1px solid var(--gc-gray-200); border-radius: var(--radius-lg); padding: 1.25rem; }
+.stat-card .label { font-size:.78rem; color:var(--gc-gray-600); text-transform:uppercase; letter-spacing:.05em; font-weight:500; margin-bottom:.5rem; }
+.stat-card .value { font-family:'Syne',sans-serif; font-size:1.75rem; font-weight:800; }
+.stat-card .change { font-size:.78rem; margin-top:.25rem; }
+.change-up { color: var(--gc-green-dark); }
+.change-down { color: var(--color-danger); }
+
+.quick-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 2rem; }
+@media(max-width:700px) { .quick-actions { grid-template-columns: repeat(2,1fr); } }
+.qa-btn { background: white; border: 1px solid var(--gc-gray-200); border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; cursor: pointer; transition: all .2s; text-decoration: none; color: var(--gc-black); }
+.qa-btn:hover { border-color: var(--gc-green); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.qa-btn .icon { font-size: 1.75rem; margin-bottom: .5rem; }
+.qa-btn .lbl { font-family:'Syne',sans-serif; font-size:.875rem; font-weight:700; }
+.qa-btn .sub { font-size:.75rem; color:var(--gc-gray-600); margin-top:2px; }
+
+.bookings-list { display: flex; flex-direction: column; gap: 1rem; }
+.booking-item { background: white; border: 1px solid var(--gc-gray-200); border-radius: var(--radius-lg); padding: 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.booking-item .details { flex:1; min-width:0; }
+.booking-item h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; margin-bottom:2px; }
+.booking-item .meta { font-size:.8rem; color:var(--gc-gray-600); }
+.status-pill { font-size:.72rem; font-weight:600; padding:3px 10px; border-radius:var(--radius-pill); }
+.status-confirmed { background:#dcfce7; color:#15803d; }
+.status-pending { background:#fef3c7; color:#92400e; }
+.status-completed { background:var(--gc-gray-100); color:var(--gc-gray-600); }
+
+/* SIDEBAR */
+.sidebar-card { background: white; border: 1px solid var(--gc-gray-200); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
+.sidebar-card h3 { font-family:'Syne',sans-serif; font-size:.95rem; font-weight:700; margin-bottom:1rem; }
+.photographer-mini { display:flex; gap:10px; align-items:center; margin-bottom:.875rem; }
+.photographer-mini:last-child { margin-bottom:0; }
+.photographer-mini .info { flex:1; }
+.photographer-mini .info strong { font-size:.875rem; font-weight:600; display:block; }
+.photographer-mini .info span { font-size:.75rem; color:var(--gc-gray-600); }
+.photographer-mini .rate { font-size:.875rem; font-weight:600; color:var(--gc-green-dark); }
+.activity-item { display:flex; gap:10px; margin-bottom:.875rem; font-size:.8rem; }
+.activity-item:last-child { margin-bottom:0; }
+.activity-dot { width:8px; height:8px; border-radius:50%; background:var(--gc-green); flex-shrink:0; margin-top:4px; }
+.activity-item .time { color:var(--gc-gray-400); display:block; }
+
+.empty-bookings { text-align:center; padding:3rem 1rem; color:var(--gc-gray-600); }
+.empty-bookings .icon { font-size:2.5rem; margin-bottom:1rem; }
+</style>
+</head>
+<body>
+<div id="nav-ph"></div>
+
+<div style="max-width:1100px;margin:0 auto;padding:2rem 1.5rem 0;">
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner">
+    <div>
+      <h2 id="welcome-name">Welcome back 👋</h2>
+      <p id="welcome-sub">Here's your photography activity overview</p>
+    </div>
+    <a href="match.html" class="btn btn-primary btn-lg">✦ Find a photographer</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="label">Bookings</div><div class="value" id="stat-bookings">0</div><div class="change change-up">All time</div></div>
+    <div class="stat-card"><div class="label">Total spent</div><div class="value" id="stat-spent">$0</div><div class="change change-up">Platform fees incl.</div></div>
+    <div class="stat-card"><div class="label">Avg. match</div><div class="value">94%</div><div class="change change-up">↑ AI accuracy</div></div>
+    <div class="stat-card"><div class="label">Saved hours</div><div class="value">12h</div><div class="change change-up">vs. manual search</div></div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <a href="match.html" class="qa-btn"><div class="icon">🤖</div><div class="lbl">AI Match</div><div class="sub">Find a photographer</div></a>
+    <a href="photographers.html" class="qa-btn"><div class="icon">👥</div><div class="lbl">Browse</div><div class="sub">Explore profiles</div></a>
+    <a href="bookings.html" class="qa-btn"><div class="icon">📅</div><div class="lbl">Bookings</div><div class="sub">View all sessions</div></a>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <!-- MAIN: RECENT BOOKINGS -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+      <h2 class="heading" style="font-size:1.1rem;">Recent bookings</h2>
+      <a href="bookings.html" class="btn btn-ghost btn-sm">View all →</a>
+    </div>
+    <div id="bookings-list" class="bookings-list">
+      <div class="empty-bookings">
+        <div class="icon">📭</div>
+        <p>No bookings yet. <a href="match.html" style="color:var(--gc-green)">Find your first photographer →</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+    <div class="sidebar-card">
+      <h3>Suggested photographers</h3>
+      <div id="suggested-photographers"></div>
+      <a href="photographers.html" class="btn btn-outline btn-sm btn-block" style="margin-top:1rem;text-align:center;">Browse all →</a>
+    </div>
+    <div class="sidebar-card">
+      <h3>Recent activity</h3>
+      <div class="activity-item"><div class="activity-dot"></div><div><span>AI matching engine updated</span><span class="time">2 hours ago</span></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:var(--gc-school-primary)"></div><div><span>3 new photographers joined</span><span class="time">Yesterday</span></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:var(--gc-gray-200)"></div><div><span>Platform: Milestone payments live</span><span class="time">3 days ago</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const user = requireAuth();
+if (user) {
+  document.getElementById('nav-ph').innerHTML = renderNav('dashboard');
+  document.getElementById('welcome-name').textContent = `Welcome back, ${user.name.split(' ')[0]} 👋`;
+  document.getElementById('welcome-sub').textContent = user.org ? `${user.org} · Photography activity` : 'Your photography activity overview';
+
+  // Stats
+  const bookings = GC.bookings.getAll();
+  document.getElementById('stat-bookings').textContent = bookings.length;
+  const spent = bookings.reduce((s,b) => s + (b.pricing?.deposit || 0), 0);
+  document.getElementById('stat-spent').textContent = `$${spent}`;
+
+  // Bookings list
+  if (bookings.length > 0) {
+    document.getElementById('bookings-list').innerHTML = bookings.slice(-5).reverse().map(b => `
+      <div class="booking-item">
+        <div class="avatar avatar-sm" style="background:${b.photographerBg||'#dcfce7'};color:${b.photographerFg||'#15803d'}">${b.photographerInitials||'??'}</div>
+        <div class="details">
+          <h4>${b.photographerName}</h4>
+          <div class="meta">${GC.calendar.formatDate(b.date)} at ${b.time} · $${b.pricing?.deposit} deposit paid</div>
+        </div>
+        <span class="status-pill status-confirmed">Confirmed</span>
+      </div>`).join('');
+  }
+
+  // Suggested photographers (top 3)
+  document.getElementById('suggested-photographers').innerHTML = GC.photographers.slice(0,3).map(p => `
+    <div class="photographer-mini">
+      <div class="avatar avatar-sm" style="background:${p.avatarBg};color:${p.avatarFg}">${p.initials}</div>
+      <div class="info"><strong>${p.name}</strong><span>${p.styles[0]} · ${p.experienceYears}yrs</span></div>
+      <span class="rate">$${p.hourlyRate}/h</span>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>

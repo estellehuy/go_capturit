@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="school">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GoCapturit School Edition</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* SCHOOL PALETTE OVERRIDES */
+:root {
+  --s-primary: #6366f1;
+  --s-dark: #4338ca;
+  --s-light: #eef2ff;
+  --s-mid: #a5b4fc;
+  --s-accent: #f59e0b;
+  --s-bg: #f5f3ff;
+}
+body { background: var(--s-bg); }
+
+/* SCHOOL NAV */
+.school-nav {
+  position:sticky; top:0; z-index:100;
+  height:64px; padding:0 2rem;
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(245,243,255,.92); backdrop-filter:blur(12px);
+  border-bottom:1px solid #ddd6fe;
+}
+.school-logo { display:flex; align-items:center; gap:10px; font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; }
+.school-logo .logo-box { width:32px; height:32px; border-radius:8px; background:var(--s-primary); color:white; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+.school-nav-links { display:flex; gap:1.75rem; list-style:none; }
+.school-nav-links a { font-size:.875rem; font-weight:500; color:#7c3aed; transition:color .2s; }
+.school-nav-links a:hover, .school-nav-links a.active { color:var(--s-dark); }
+
+/* HERO */
+.school-hero {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 40%, #818cf8 100%);
+  padding: 5rem 1.5rem 4rem; text-align:center; color:white;
+  position:relative; overflow:hidden;
+}
+.school-hero::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.school-eyebrow { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:white; font-size:.78rem; font-weight:600; padding:.35rem 1rem; border-radius:var(--radius-pill); margin-bottom:1.5rem; }
+.school-hero h1 { font-family:'Syne',sans-serif; font-size:clamp(2.2rem,5vw,3.8rem); font-weight:800; line-height:1.08; max-width:780px; margin:0 auto 1.25rem; }
+.school-hero h1 em { font-style:normal; color:#fbbf24; }
+.school-hero p { color:rgba(255,255,255,.8); font-size:1.05rem; max-width:520px; margin:0 auto 2.5rem; line-height:1.65; }
+.school-ctas { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+/* STATS */
+.school-stats-bar { background:white; border-bottom:1px solid #ddd6fe; padding:1.5rem 2rem; }
+.school-stats-inner { max-width:900px; margin:0 auto; display:flex; justify-content:space-around; flex-wrap:wrap; gap:1.5rem; }
+.school-stat .n { font-family:'Syne',sans-serif; font-size:1.75rem; font-weight:800; color:var(--s-primary); }
+.school-stat .l { font-size:.78rem; color:var(--gc-gray-600); }
+
+/* FEATURES */
+.school-features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.5rem; }
+.school-feat-card { background:white; border:1px solid #ddd6fe; border-radius:var(--radius-lg); padding:1.75rem; transition:all .2s; }
+.school-feat-card:hover { box-shadow:0 4px 20px rgba(99,102,241,.12); transform:translateY(-2px); border-color:var(--s-mid); }
+.sfeat-icon { width:48px; height:48px; background:var(--s-light); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:1rem; }
+.school-feat-card h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:.5rem; color:var(--s-dark); }
+.school-feat-card p { font-size:.875rem; color:var(--gc-gray-600); line-height:1.6; }
+
+/* DASHBOARD PREVIEW */
+.dash-preview { background:white; border:1px solid #ddd6fe; border-radius:var(--radius-xl); overflow:hidden; box-shadow:0 8px 40px rgba(99,102,241,.12); }
+.dash-preview-header { background:linear-gradient(90deg,#4338ca,#6366f1); padding:1rem 1.5rem; display:flex; align-items:center; gap:1rem; }
+.dash-preview-header h3 { color:white; font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; }
+.dash-preview-body { padding:1.5rem; display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+@media(max-width:600px) { .dash-preview-body { grid-template-columns:1fr; } }
+.preview-widget { background:var(--s-bg); border:1px solid #ddd6fe; border-radius:var(--radius-md); padding:1rem; }
+.preview-widget .lbl { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--s-primary); font-weight:600; margin-bottom:.5rem; }
+.preview-widget .val { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--s-dark); }
+.mini-event { display:flex; gap:10px; align-items:center; background:white; border:1px solid #e0e7ff; border-radius:var(--radius-sm); padding:.625rem; margin-bottom:.5rem; }
+.mini-event:last-child { margin-bottom:0; }
+.mini-event .date-box { background:var(--s-primary); color:white; border-radius:6px; width:36px; height:36px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.55rem; font-weight:700; text-transform:uppercase; flex-shrink:0; }
+.mini-event .date-box span { font-size:.875rem; font-weight:800; line-height:1; }
+.mini-event-info strong { font-size:.8rem; display:block; }
+.mini-event-info span { font-size:.72rem; color:var(--gc-gray-600); }
+
+/* MEMBERSHIP TIERS */
+.pricing-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+@media(max-width:720px) { .pricing-grid { grid-template-columns:1fr; } }
+.pricing-card { background:white; border:1px solid #ddd6fe; border-radius:var(--radius-xl); padding:2rem; }
+.pricing-card.featured { background:linear-gradient(135deg,#4338ca,#6366f1); border-color:transparent; }
+.pricing-card h3 { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; margin-bottom:.5rem; }
+.pricing-card.featured h3 { color:white; }
+.pricing-card .price { font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800; line-height:1; margin-bottom:.25rem; }
+.pricing-card.featured .price { color:white; }
+.pricing-card .price-sub { font-size:.8rem; color:var(--gc-gray-600); margin-bottom:1.5rem; }
+.pricing-card.featured .price-sub { color:rgba(255,255,255,.7); }
+.pfeature { display:flex; gap:8px; align-items:flex-start; margin-bottom:.625rem; font-size:.875rem; }
+.pricing-card.featured .pfeature { color:rgba(255,255,255,.9); }
+.pfeature .check { color:var(--s-primary); font-weight:700; margin-top:1px; }
+.pricing-card.featured .pfeature .check { color:#fbbf24; }
+
+/* CTA STRIP */
+.school-cta-strip { background:var(--s-dark); padding:5rem 1.5rem; text-align:center; }
+.school-cta-strip h2 { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,3vw,2.8rem); font-weight:800; color:white; margin-bottom:1rem; }
+.school-cta-strip p { color:rgba(255,255,255,.7); max-width:480px; margin:0 auto 2rem; line-height:1.65; }
+
+/* SCHOOL SECTION LABEL */
+.s-label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--s-primary); margin-bottom:6px; }
+</style>
+</head>
+<body>
+
+<!-- SCHOOL NAV -->
+<nav class="school-nav">
+  <div class="school-logo">
+    <div class="logo-box">🎓</div>
+    Go<span style="color:var(--s-primary)">Capturit</span>
+    <span class="badge badge-school" style="font-size:.65rem;">School Edition</span>
+  </div>
+  <ul class="school-nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <div style="display:flex;gap:8px;">
+    <a href="auth.html?mode=login" class="btn btn-outline btn-sm">Log in</a>
+    <a href="auth.html?mode=signup&role=school" class="btn btn-school btn-sm">Get School Edition</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="school-hero">
+  <div class="school-eyebrow anim-fade-up">🎓 Designed for university photography clubs</div>
+  <h1 class="anim-fade-up anim-delay-1">The platform that turns your club into a <em>real business</em></h1>
+  <p class="anim-fade-up anim-delay-2">GoCapturit School Edition gives student photography societies everything they need to manage bookings, track revenue, and connect members with real-world clients.</p>
+  <div class="school-ctas anim-fade-up anim-delay-3">
+    <a href="auth.html?mode=signup&role=school" class="btn btn-lg" style="background:white;color:var(--s-dark);">Start free with your club →</a>
+    <a href="school-dashboard.html" class="btn btn-lg" style="background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);color:white;">See the dashboard</a>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="school-stats-bar">
+  <div class="school-stats-inner">
+    <div class="school-stat"><div class="n">78+</div><div class="l">Events booked via PPU</div></div>
+    <div class="school-stat"><div class="n">$7,813</div><div class="l">Revenue to photographers</div></div>
+    <div class="school-stat"><div class="n">42%</div><div class="l">Growth Fall '23→'24</div></div>
+    <div class="school-stat"><div class="n">1</div><div class="l">Club piloting now</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section" id="features">
+  <p class="s-label">Built for clubs</p>
+  <h2 class="section-title" style="color:var(--s-dark);">Everything your club needs, in one place</h2>
+  <p class="section-sub">From intake to invoice — GoCapturit School Edition handles the operational side so your members can focus on the craft.</p>
+  <div class="school-features-grid">
+    <div class="school-feat-card"><div class="sfeat-icon">📋</div><h3>Smart event intake</h3><p>Clients submit a booking form. The system auto-assigns the right photographer from your member roster based on availability and specialty.</p></div>
+    <div class="school-feat-card"><div class="sfeat-icon">👥</div><h3>Member management</h3><p>Track photographer profiles, skills, equipment, and availability. Assign work fairly and monitor who's getting experience.</p></div>
+    <div class="school-feat-card"><div class="sfeat-icon">💰</div><h3>Revenue & payouts</h3><p>Automated invoicing, milestone payments, and earnings dashboards. Your photographers know exactly when they get paid.</p></div>
+    <div class="school-feat-card"><div class="sfeat-icon">🏆</div><h3>Portfolio building</h3><p>Every completed gig auto-populates each member's portfolio. Great for job applications and graduation.</p></div>
+    <div class="school-feat-card"><div class="sfeat-icon">📊</div><h3>Club analytics</h3><p>Track total events, revenue growth, busiest periods, and member performance — semester over semester.</p></div>
+    <div class="school-feat-card"><div class="sfeat-icon">🌐</div><h3>Public listing page</h3><p>Your club gets a branded page that external clients (businesses, departments, alumni) can use to request shoots.</p></div>
+  </div>
+</div>
+
+<!-- DASHBOARD PREVIEW -->
+<div style="background:white;border-top:1px solid #ddd6fe;border-bottom:1px solid #ddd6fe; padding:4rem 1.5rem;" id="dashboard">
+  <div class="section" style="padding:0;max-width:900px;">
+    <p class="s-label" style="margin-bottom:6px;">Live dashboard preview</p>
+    <h2 class="section-title" style="color:var(--s-dark);margin-bottom:2rem;">What club admins actually see</h2>
+    <div class="dash-preview">
+      <div class="dash-preview-header">
+        <div class="school-logo" style="font-size:.95rem;"><div class="logo-box" style="width:26px;height:26px;font-size:.875rem;">🎓</div>McGill PPU — Fall 2024</div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span style="background:rgba(255,255,255,.15);color:white;font-size:.72rem;padding:3px 10px;border-radius:var(--radius-pill);">8 active members</span>
+        </div>
+      </div>
+      <div class="dash-preview-body">
+        <div class="preview-widget"><div class="lbl">Events this semester</div><div class="val">23</div></div>
+        <div class="preview-widget"><div class="lbl">Revenue generated</div><div class="val">$2,840</div></div>
+        <div class="preview-widget" style="grid-column:span 2;">
+          <div class="lbl">Upcoming events</div>
+          <div class="mini-event"><div class="date-box">Mar<span>19</span></div><div class="mini-event-info"><strong>Engineering Gala</strong><span>Sarah K. assigned · 3h shoot</span></div><span class="badge badge-school" style="margin-left:auto;">Confirmed</span></div>
+          <div class="mini-event"><div class="date-box">Mar<span>21</span></div><div class="mini-event-info"><strong>Hackathon kickoff</strong><span>Lucas D. assigned · 4h shoot</span></div><span class="badge badge-school" style="margin-left:auto;">Confirmed</span></div>
+          <div class="mini-event"><div class="date-box">Mar<span>25</span></div><div class="mini-event-info"><strong>Alumni networking</strong><span>Unassigned — 2 members available</span></div><span class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="school-dashboard.html" class="btn btn-school btn-lg">Open full dashboard demo →</a>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="section" id="pricing">
+  <p class="s-label">Plans</p>
+  <h2 class="section-title" style="color:var(--s-dark);">Simple, semester-based pricing</h2>
+  <p class="section-sub">No per-transaction fees for clubs. One flat plan covers everything your society needs.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="badge badge-gray" style="margin-bottom:1rem;">Free</div>
+      <h3>Starter</h3>
+      <div class="price">$0</div>
+      <div class="price-sub">Forever free</div>
+      <div class="pfeature"><span class="check">✓</span><span>Up to 5 members</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>10 bookings/semester</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Basic event intake</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Portfolio pages</span></div>
+      <a href="auth.html?mode=signup&role=school" class="btn btn-outline btn-block" style="margin-top:1.5rem;text-align:center;">Get started</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="badge" style="background:rgba(255,255,255,.2);color:white;margin-bottom:1rem;">Most popular</div>
+      <h3>Club Pro</h3>
+      <div class="price">$79</div>
+      <div class="price-sub">per semester · billed to your student society</div>
+      <div class="pfeature"><span class="check">✓</span><span>Unlimited members</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Unlimited bookings</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>AI photographer matching</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Revenue tracking & payouts</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Public client intake page</span></div>
+      <div class="pfeature"><span class="check">✓</span><span>Analytics dashboard</span></div>
+      <a href="auth.html?mode=signup&role=school" class="btn btn-lg btn-block" style="background:white;color:var(--s-dark);margin-top:1.5rem;text-align:center;">Start free trial</a>
+    </div>
+    <div class="pricing-card">
+      <div class="badge badge-school" style="margin-bottom:1rem;">University</div>
+      <h3>Institution</h3>
+      <div class="price">Custom</div>
+      <div class="price-sub">Multi-club · campus-wide licensing</div>
+      <div class="pfeature"><span class="check" style="color:var(--s-primary)">✓</span><span>All Pro features</span></div>
+      <div class="pfeature"><span class="check" style="color:var(--s-primary)">✓</span><span>Multiple clubs / faculties</span></div>
+      <div class="pfeature"><span class="check" style="color:var(--s-primary)">✓</span><span>SSO / university login</span></div>
+      <div class="pfeature"><span class="check" style="color:var(--s-primary)">✓</span><span>Dedicated onboarding</span></div>
+      <div class="pfeature"><span class="check" style="color:var(--s-primary)">✓</span><span>SLA & support</span></div>
+      <a href="mailto:hello@gocapturit.com" class="btn btn-school btn-block" style="margin-top:1.5rem;text-align:center;">Contact us</a>
+    </div>
+  </div>
+</div>
+
+<!-- CTA STRIP -->
+<div class="school-cta-strip">
+  <div class="badge badge-school anim-fade-up" style="margin-bottom:1.25rem;">Starting with McGill PPU</div>
+  <h2>Ready to run your club like a business?</h2>
+  <p>Join the waitlist. We're currently onboarding university photography societies for our beta — starting with McGill PPU as our proof of concept.</p>
+  <a href="auth.html?mode=signup&role=school" class="btn btn-lg" style="background:white;color:var(--s-dark);">Apply for School Edition →</a>
+</div>
+
+<footer style="background:#1e1b4b;padding:2rem;text-align:center;">
+  <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:white;margin-bottom:.5rem;">Go<span style="color:#818cf8">Capturit</span> · School Edition</div>
+  <p style="color:#6366f1;font-size:.8rem;">Built by Estelle & Valentine Huy · McGill University · Powered by PPU</p>
+  <div style="margin-top:1rem;"><a href="index.html" style="color:#6366f1;font-size:.8rem;">← Back to main platform</a></div>
+</footer>
+
+<script src="shared.js"></script>
+</body>
+</html>

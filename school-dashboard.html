@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="school">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GoCapturit — School Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root {
+  --s-primary: #6366f1; --s-dark: #4338ca; --s-light: #eef2ff;
+  --s-mid: #a5b4fc; --s-accent: #f59e0b; --s-bg: #f5f3ff;
+}
+body { background: var(--s-bg); }
+
+.s-nav { position:sticky;top:0;z-index:100;height:64px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(245,243,255,.93);backdrop-filter:blur(12px);border-bottom:1px solid #ddd6fe; }
+.s-logo { display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem; }
+.s-logo .box { width:32px;height:32px;border-radius:8px;background:var(--s-primary);color:white;display:flex;align-items:center;justify-content:center; }
+.s-nav-links { display:flex;gap:1.75rem;list-style:none; }
+.s-nav-links a { font-size:.875rem;font-weight:500;color:#7c3aed;transition:color .2s; }
+.s-nav-links a:hover,.s-nav-links a.active { color:var(--s-dark); }
+
+.dash-wrap { max-width:1200px;margin:0 auto;padding:2rem 1.5rem; }
+
+/* WELCOME */
+.s-welcome { background:linear-gradient(135deg,#4338ca 0%,#6366f1 60%,#818cf8 100%); border-radius:var(--radius-xl);padding:2rem 2.5rem;color:white;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem; }
+.s-welcome h2 { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800; }
+.s-welcome p { color:rgba(255,255,255,.7);font-size:.875rem;margin-top:.25rem; }
+
+/* STATS ROW */
+.s-stats { display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem; }
+@media(max-width:700px) { .s-stats { grid-template-columns:repeat(2,1fr); } }
+.s-stat { background:white;border:1px solid #ddd6fe;border-radius:var(--radius-lg);padding:1.25rem; }
+.s-stat .lbl { font-size:.72rem;color:var(--s-primary);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:.5rem; }
+.s-stat .val { font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--s-dark); }
+.s-stat .chg { font-size:.75rem;color:var(--gc-green-dark);margin-top:.2rem; }
+
+/* TABS */
+.dash-tabs { display:flex;gap:0;border-bottom:2px solid #ddd6fe;margin-bottom:2rem; }
+.dash-tab { padding:.75rem 1.5rem;font-size:.875rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--gc-gray-600);transition:all .2s; }
+.dash-tab:hover { color:var(--s-primary); }
+.dash-tab.active { color:var(--s-primary);border-bottom-color:var(--s-primary);font-weight:600; }
+
+/* TAB PANELS */
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+/* EVENTS TABLE */
+.events-table-wrap { background:white;border:1px solid #ddd6fe;border-radius:var(--radius-lg);overflow:hidden; }
+.events-table-header { padding:1.25rem 1.5rem;border-bottom:1px solid #ddd6fe;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem; }
+.events-table-header h3 { font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem; }
+table { width:100%;border-collapse:collapse; }
+th { font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gc-gray-600);padding:.875rem 1.5rem;text-align:left;background:var(--s-bg);border-bottom:1px solid #ddd6fe; }
+td { padding:.875rem 1.5rem;font-size:.875rem;border-bottom:1px solid #f5f3ff;vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#fafafe; }
+.status-pill { font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:var(--radius-pill); }
+.st-confirmed { background:#dcfce7;color:#15803d; }
+.st-pending { background:#fef3c7;color:#92400e; }
+.st-completed { background:#f3f4f6;color:#6b7280; }
+
+/* MEMBERS GRID */
+.members-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem; }
+.member-card { background:white;border:1px solid #ddd6fe;border-radius:var(--radius-lg);padding:1.25rem; }
+.member-card-top { display:flex;gap:12px;align-items:center;margin-bottom:1rem; }
+.member-card h4 { font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:2px; }
+.member-card .role-tag { font-size:.72rem;background:var(--s-light);color:var(--s-dark);padding:2px 8px;border-radius:var(--radius-pill);font-weight:600; }
+.member-stat-row { display:flex;justify-content:space-between;font-size:.78rem;margin-top:.75rem;padding-top:.75rem;border-top:1px solid #e0e7ff; }
+.member-stat-row .ms { text-align:center; }
+.member-stat-row .ms .n { font-family:'Syne',sans-serif;font-weight:700;color:var(--s-dark); }
+.member-stat-row .ms .l { color:var(--gc-gray-600);font-size:.7rem; }
+
+/* ANALYTICS */
+.analytics-grid { display:grid;grid-template-columns:2fr 1fr;gap:1.5rem; }
+@media(max-width:800px) { .analytics-grid { grid-template-columns:1fr; } }
+.chart-card { background:white;border:1px solid #ddd6fe;border-radius:var(--radius-lg);padding:1.5rem; }
+.chart-card h3 { font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:1.25rem; }
+.bar-chart { display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:1px solid #ddd6fe;margin-bottom:.5rem; }
+.bar { flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#6366f1,#818cf8);min-width:0;transition:opacity .2s;cursor:pointer; }
+.bar:hover { opacity:.8; }
+.bar-labels { display:flex;gap:8px;margin-top:.5rem; }
+.bar-labels span { flex:1;text-align:center;font-size:.65rem;color:var(--gc-gray-600); }
+.rev-list .rev-item { display:flex;justify-content:space-between;align-items:center;padding:.625rem 0;border-bottom:1px solid #f3f0ff;font-size:.875rem; }
+.rev-item .amount { font-weight:700;color:var(--s-dark); }
+.rev-item .event { color:var(--gc-gray-600);font-size:.78rem;display:block; }
+
+/* BOOKING REQUEST */
+.intake-form { background:white;border:1px solid #ddd6fe;border-radius:var(--radius-lg);padding:1.5rem;max-width:600px; }
+.intake-form h3 { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1.5rem;color:var(--s-dark); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="s-nav">
+  <div class="s-logo"><div class="box">🎓</div>Go<span style="color:var(--s-primary)">Capturit</span><span class="badge badge-school" style="font-size:.65rem;">School</span></div>
+  <ul class="s-nav-links">
+    <li><a href="#" onclick="switchTab('events')" class="active" id="nav-events">Events</a></li>
+    <li><a href="#" onclick="switchTab('members')" id="nav-members">Members</a></li>
+    <li><a href="#" onclick="switchTab('analytics')" id="nav-analytics">Analytics</a></li>
+    <li><a href="#" onclick="switchTab('intake')" id="nav-intake">New booking</a></li>
+  </ul>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <div class="avatar avatar-sm" style="background:var(--s-light);color:var(--s-dark);cursor:pointer;" onclick="window.location.href='index.html'" title="Back to main platform">PP</div>
+  </div>
+</nav>
+
+<div class="dash-wrap">
+  <!-- WELCOME -->
+  <div class="s-welcome">
+    <div>
+      <h2>📸 McGill PPU Dashboard</h2>
+      <p>Plumbers' Photographer Union · Fall 2024 · 8 active members</p>
+    </div>
+    <button class="btn btn-lg" style="background:white;color:var(--s-dark);" onclick="switchTab('intake')">+ New booking request</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="s-stats">
+    <div class="s-stat"><div class="lbl">Events this semester</div><div class="val">23</div><div class="chg">↑ 42% from last sem.</div></div>
+    <div class="s-stat"><div class="lbl">Revenue generated</div><div class="val">$2,840</div><div class="chg">↑ $820 vs. last sem.</div></div>
+    <div class="s-stat"><div class="lbl">Active members</div><div class="val">8</div><div class="chg">3 new this semester</div></div>
+    <div class="s-stat"><div class="lbl">Avg. event rating</div><div class="val">4.8★</div><div class="chg">Based on 18 reviews</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="dash-tabs">
+    <div class="dash-tab active" id="tab-events" onclick="switchTab('events')">📅 Events</div>
+    <div class="dash-tab" id="tab-members" onclick="switchTab('members')">👥 Members</div>
+    <div class="dash-tab" id="tab-analytics" onclick="switchTab('analytics')">📊 Analytics</div>
+    <div class="dash-tab" id="tab-intake" onclick="switchTab('intake')">✦ New booking</div>
+  </div>
+
+  <!-- EVENTS TAB -->
+  <div class="tab-panel active" id="panel-events">
+    <div class="events-table-wrap">
+      <div class="events-table-header">
+        <h3>All events</h3>
+        <div style="display:flex;gap:8px;">
+          <select class="form-control" style="width:auto;font-size:.8rem;padding:.35rem .75rem;background:white;">
+            <option>All statuses</option><option>Confirmed</option><option>Pending</option><option>Completed</option>
+          </select>
+          <button class="btn btn-school btn-sm" onclick="switchTab('intake')">+ Add event</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Event</th><th>Client</th><th>Date</th><th>Photographer</th><th>Duration</th><th>Fee</th><th>Status</th></tr></thead>
+        <tbody id="events-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MEMBERS TAB -->
+  <div class="tab-panel" id="panel-members">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+      <h3 class="heading" style="font-size:1.05rem;">Club members</h3>
+      <button class="btn btn-school btn-sm">+ Invite member</button>
+    </div>
+    <div class="members-grid" id="members-grid"></div>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div class="tab-panel" id="panel-analytics">
+    <div class="analytics-grid">
+      <div class="chart-card">
+        <h3>Revenue by month (2024)</h3>
+        <div class="bar-chart" id="bar-chart"></div>
+        <div class="bar-labels" id="bar-labels"></div>
+        <div style="margin-top:1.25rem;display:flex;gap:1.5rem;">
+          <div><div class="text-xs text-muted">Total 2024</div><div style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--s-dark);">$7,813</div></div>
+          <div><div class="text-xs text-muted">Avg/month</div><div style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--s-dark);">$781</div></div>
+          <div><div class="text-xs text-muted">Peak month</div><div style="font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--s-dark);">Nov (+42%)</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Recent transactions</h3>
+        <div class="rev-list" id="rev-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTAKE TAB -->
+  <div class="tab-panel" id="panel-intake">
+    <p class="text-muted text-sm" style="margin-bottom:1.5rem;">Submit a new event request. The system will auto-suggest the best available member photographer.</p>
+    <div class="intake-form">
+      <h3>New booking request</h3>
+      <div id="intake-success" style="display:none;" class="alert alert-success">✓ Booking submitted! Sophie Martin has been auto-assigned based on availability and style match.</div>
+      <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Client / organisation</label><input type="text" class="form-control" id="intake-client" placeholder="McGill Engineering Society" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Event name</label><input type="text" class="form-control" id="intake-event" placeholder="End of year gala" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Date</label><input type="date" class="form-control" /></div>
+        <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Duration</label>
+          <select class="form-control"><option>2 hours</option><option>4 hours</option><option>Full day</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Event type</label>
+        <select class="form-control"><option>University event</option><option>Social / party</option><option>Conference</option><option>Award ceremony</option><option>Sports</option><option>External client</option></select>
+      </div>
+      <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Special requirements</label><textarea class="form-control" placeholder="Specific shots needed, dress code, access requirements…"></textarea></div>
+      <div class="form-group"><label class="form-label" style="color:var(--s-primary)">Budget / agreed fee</label><input type="text" class="form-control" placeholder="$150" /></div>
+      <button class="btn btn-school btn-lg btn-block" onclick="submitIntake()">Submit & auto-assign photographer</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const events = [
+  { name:"Engineering Gala",client:"Eng. Society",date:"2024-03-19",photographer:"Sophie M.",hours:3,fee:280,status:"confirmed" },
+  { name:"Hackathon kickoff",client:"McHacks",date:"2024-03-21",photographer:"Lucas D.",hours:4,fee:320,status:"confirmed" },
+  { name:"Alumni networking",client:"McGill Alumni",date:"2024-03-25",photographer:"Unassigned",hours:2,fee:190,status:"pending" },
+  { name:"Frosh week shoot",client:"Arts Faculty",date:"2024-03-05",photographer:"Aisha O.",hours:6,fee:480,status:"completed" },
+  { name:"Product launch",client:"McGill Startup",date:"2024-03-01",photographer:"Sophie M.",hours:4,fee:360,status:"completed" },
+  { name:"Sports day",client:"Athletics Dept.",date:"2024-02-28",photographer:"Nina K.",hours:5,fee:400,status:"completed" },
+];
+
+const members = [
+  { name:"Sophie Martin",role:"Lead Photographer",initials:"SM",bg:"#dcfce7",fg:"#15803d",events:18,revenue:1840,rating:4.9 },
+  { name:"Lucas Durand",role:"Photographer",initials:"LD",bg:"#eff6ff",fg:"#1d4ed8",events:14,revenue:1340,rating:4.8 },
+  { name:"Aisha Okafor",role:"Photographer",initials:"AO",bg:"#fdf4ff",fg:"#7e22ce",events:10,revenue:980,rating:4.9 },
+  { name:"Nina Kovač",role:"Photographer",initials:"NK",bg:"#fef2f2",fg:"#b91c1c",events:8,revenue:760,rating:4.7 },
+  { name:"James Leclerc",role:"Assistant",initials:"JL",bg:"#fff7ed",fg:"#c2410c",events:5,revenue:420,rating:4.6 },
+  { name:"Theo Bergmann",role:"Videographer",initials:"TB",bg:"#f0fdf4",fg:"#15803d",events:3,revenue:340,rating:4.8 },
+];
+
+const monthlyRevenue = [0,0,420,0,0,0,0,0,780,1340,1590,1683];
+const monthLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function switchTab(tab) {
+  ['events','members','analytics','intake'].forEach(t => {
+    document.getElementById(`panel-${t}`).classList.toggle('active', t===tab);
+    document.getElementById(`tab-${t}`).classList.toggle('active', t===tab);
+    const nl = document.getElementById(`nav-${t}`);
+    if (nl) nl.classList.toggle('active', t===tab);
+  });
+}
+
+// Render events table
+document.getElementById('events-table-body').innerHTML = events.map(e => `
+  <tr>
+    <td><strong>${e.name}</strong></td>
+    <td class="text-muted">${e.client}</td>
+    <td>${GC.calendar.formatDate(e.date)}</td>
+    <td>${e.photographer}</td>
+    <td>${e.hours}h</td>
+    <td><strong>$${e.fee}</strong></td>
+    <td><span class="status-pill st-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></td>
+  </tr>`).join('');
+
+// Render members
+document.getElementById('members-grid').innerHTML = members.map(m => `
+  <div class="member-card">
+    <div class="member-card-top">
+      <div class="avatar avatar-md" style="background:${m.bg};color:${m.fg}">${m.initials}</div>
+      <div><h4>${m.name}</h4><span class="role-tag">${m.role}</span></div>
+    </div>
+    <div class="tag-list">${['Editorial','Events','Portrait'].slice(0,2).map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+    <div class="member-stat-row">
+      <div class="ms"><div class="n">${m.events}</div><div class="l">Events</div></div>
+      <div class="ms"><div class="n">$${m.revenue}</div><div class="l">Earned</div></div>
+      <div class="ms"><div class="n">${m.rating}★</div><div class="l">Rating</div></div>
+    </div>
+  </div>`).join('');
+
+// Render bar chart
+const maxRev = Math.max(...monthlyRevenue);
+document.getElementById('bar-chart').innerHTML = monthlyRevenue.map((r,i) =>
+  `<div class="bar" style="height:${maxRev ? Math.max(4, r/maxRev*100) : 4}%;${r===0?'opacity:.2':''}" title="${monthLabels[i]}: $${r}"></div>`
+).join('');
+document.getElementById('bar-labels').innerHTML = monthLabels.map(l => `<span>${l}</span>`).join('');
+
+// Revenue list
+document.getElementById('rev-list').innerHTML = events.filter(e=>e.status!=='pending').slice(0,5).map(e => `
+  <div class="rev-item">
+    <div><strong>${e.name}</strong><span class="event">${e.client}</span></div>
+    <div class="amount">$${e.fee}</div>
+  </div>`).join('');
+
+function submitIntake() {
+  const client = document.getElementById('intake-client').value;
+  const event = document.getElementById('intake-event').value;
+  if (!client || !event) { showToast('Please fill in client and event name.', 'error'); return; }
+  document.getElementById('intake-success').style.display = 'flex';
+  showToast('Booking created & photographer assigned!');
+}
+</script>
+</body>
+</html>
